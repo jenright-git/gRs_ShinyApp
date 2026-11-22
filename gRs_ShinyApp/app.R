@@ -809,7 +809,7 @@ server <- function(input, output) {
     ))
 
     # ESDAT Chemistry List exports carry no chemical group column.
-    # establish_plotting_variables() reads chem_group unconditionally, so
+    # get_plotting_variables() stops on a missing chem_group column, so
     # supply it as NA rather than letting the lookup error.
     if (!"chem_group" %in% names(raw)) {
       raw$chem_group <- NA_character_
@@ -1250,7 +1250,9 @@ server <- function(input, output) {
   increasing_plot_obj <- reactive({
     req(mk_results(), input$trend_select)
 
-    establish_plotting_variables(data = file_data())
+    location_colours <- suppressMessages(
+      get_plotting_variables(file_data())$location_colours
+    )
 
     plot_data <- mk_results() %>%
       filter(trend == input$trend_select) %>%
@@ -1442,7 +1444,9 @@ server <- function(input, output) {
   ts_plot_obj <- reactive({
     req(plotting_data())
 
-    establish_plotting_variables(data = file_data())
+    location_colours <- suppressMessages(
+      get_plotting_variables(file_data())$location_colours
+    )
 
     date_range_plot <- input$plotting_date
 
@@ -1716,7 +1720,9 @@ server <- function(input, output) {
   boxplot_obj <- reactive({
     req(plotting_data())
 
-    establish_plotting_variables(data = file_data())
+    location_colours <- suppressMessages(
+      get_plotting_variables(file_data())$location_colours
+    )
 
     date_range <- input$plotting_date
 

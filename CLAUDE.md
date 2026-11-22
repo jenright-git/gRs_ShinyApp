@@ -48,7 +48,7 @@ file_input (xlsx upload)
 
 ### Key Design Patterns
 
-**`processed_file()` normalises the export before anything else sees it**: `data_processor()` now auto-detects the report family and matches on column names, so what it returns varies by export. `processed_file()` (a) rejects a non-chemistry file with a `validate()` message instead of letting downstream reactives fail on a missing `chem_name`, (b) adds `chem_group = NA_character_` when the export has none — ESDAT `Chemistry List` exports do not carry a chemical group, and `establish_plotting_variables()` reads that column unconditionally — and (c) optionally applies `select_max_concentration()`. Anything that assumes a column exists belongs here, not in the plot reactives.
+**`processed_file()` normalises the export before anything else sees it**: `data_processor()` now auto-detects the report family and matches on column names, so what it returns varies by export. `processed_file()` (a) rejects a non-chemistry file with a `validate()` message instead of letting downstream reactives fail on a missing `chem_name`, (b) adds `chem_group = NA_character_` when the export has none — ESDAT `Chemistry List` exports do not carry a chemical group, and `get_plotting_variables()` stops when that column is missing — and (c) optionally applies `select_max_concentration()`. Anything that assumes a column exists belongs here, not in the plot reactives.
 
 **Two sample-selection modes, and the default is the strict one**: ESDAT exports carry `Field_D` / `Interlab_D` QC rows *and* repeat analyses of the same sample by different methods; left in, they enter the Mann-Kendall test as extra independent samples. `processed_file()` handles this in one of two ways, reported back to the user via `dedupe_note`:
 
@@ -65,7 +65,7 @@ The Normal filter is skipped entirely (mode `"unfiltered"`) when no row is label
 
 **Criteria lines use a separate aesthetic**: Horizontal criteria lines on the timeseries and boxplot are mapped to `linetype` (timeseries) or `colour` (boxplot) aesthetics — completely separate from the location `colour`/`fill` scales — to avoid scale conflicts. Do not collapse these into a single scale.
 
-**`establish_plotting_variables()` uses `<<-`**: This `gRs` function assigns `location_colours` (a named colour vector keyed by `location_code`) to the global environment. It is called at the top of `ts_plot_obj` and `boxplot_obj` before the colour scale switch. If location colours look wrong, this is the first thing to check.
+**`location_colours` comes from `get_plotting_variables()`**: gRs removed `establish_plotting_variables()` (the old `<<-` global-assignment version) in commit `9529bf5`. `increasing_plot_obj`, `ts_plot_obj` and `boxplot_obj` each start with `location_colours <- get_plotting_variables(file_data())$location_colours` (a named colour vector keyed by `location_code`), wrapped in `suppressMessages()` because it messages when `monitoring_zone` is missing. If location colours look wrong, this is the first thing to check. Do not reintroduce `establish_plotting_variables()`.
 
 **MK table has two views**: The `mk_table_switch` checkbox toggles between a pivoted trend-summary view (wide, one column per analyte) and the raw statistics view (long, includes p-value, tau, S, mean, SD, COV). The `data` list-column is always dropped before display/export.
 
@@ -85,7 +85,8 @@ https://github.com/jenright-git/gRs
 | `half_lor(data, multiplier = 1)` | concentrations multiplied by `multiplier` where `prefix == "<"`. **Default is 1 (no change)** — pass `0.5` for half-LOR. Not used by the app; the LOR multiplier is passed straight to `mann_kendall_test()` instead |
 | `mann_kendall_test(data, lor_multiplier = 1, nd_threshold = NULL, min_detects = NULL)` | tibble with trend, p_value, tau_statistic, S_statistic, sample_mean, SD, COV + nested `data` list-column |
 | `mann_kendall_heatmap(data, ...)` | ggplot2 object (not currently used by the app) |
-| `establish_plotting_variables(data)` | side-effect: sets `location_colours`, `analytes`, `zones`, `locations_vec`, `chem_group`, `date_range` in global env. **Requires a `chem_group` column** |
+| `get_plotting_variables(data, seed = 1239755)` | list: `location_colours`, `analytes`, `zones`, `locations_vec`, `colours_vec`, `chem_group`, `date_range`, `n_*` counts. No side effects. **Stops if `chem_group` is missing** |
+| ~~`establish_plotting_variables(data)`~~ | **Removed from gRs** in `9529bf5` (2026-08-22) — use `get_plotting_variables()` |
 | `timeseries_plot(data, ...)` | ggplot2 object (not currently used by the app) |
 | `action_level_processor(path)` / `join_action_levels(...)` | guideline exports — not currently used by the app |
 
