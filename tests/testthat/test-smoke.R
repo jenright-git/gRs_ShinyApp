@@ -2,8 +2,12 @@
 # installed gRs? gRs's downstream workflow runs these against each new gRs,
 # so a gRs change that breaks the app shows up before the app is redeployed.
 
-app_dir <- testthat::test_path("..", "..", "gRs_ShinyApp")
-example_file <- testthat::test_path("..", "..", "ChemistryList.xlsx")
+# Absolute paths, because testServer() runs inside the app folder.
+app_dir <- normalizePath(testthat::test_path("..", "..", "gRs_ShinyApp"))
+example_file <- normalizePath(
+  testthat::test_path("..", "..", "ChemistryList.xlsx"),
+  mustWork = FALSE
+)
 
 upload <- function(path) {
   data.frame(
