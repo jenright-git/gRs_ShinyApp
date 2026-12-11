@@ -15,10 +15,20 @@ shiny::runApp("gRs_ShinyApp/app.R")
 
 This project does not use `renv` or any other project-local library. Packages resolve from the user's R library (R 4.5.x) and are installed with plain `install.packages()`.
 
-The `gRs` package is a private GitHub package — install via:
+The `gRs` package is a public GitHub package, not on CRAN. Install it with:
 ```r
 devtools::install_github("jenright-git/gRs")
 ```
+
+## Tests
+
+`tests/testthat/test-smoke.R` starts the app with `shiny::testServer()`, reads the example `ChemistryList.xlsx` through `processed_file()` and runs a Mann-Kendall test on it. It also checks that the `gRs` functions the app calls still accept the arguments it passes. Run it with:
+
+```r
+testthat::test_dir("tests/testthat")
+```
+
+The packages the tests need are listed in `tests/packages.txt`; CI installs from that list, and gRs's own downstream workflow runs these tests against each new gRs.
 
 ## Architecture
 

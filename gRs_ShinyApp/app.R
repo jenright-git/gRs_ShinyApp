@@ -769,7 +769,7 @@ ui <- page_navbar(
 
 
 # Define server logic required to make visualisations
-server <- function(input, output) {
+server <- function(input, output, session) {
   mk_trend_colors <- reactive({
     c(
       "Increasing" = input$col_increasing,
